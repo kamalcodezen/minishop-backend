@@ -8,6 +8,8 @@ model User {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
+    reviews    Review[]
+
     @@index([email])
     @@map("users")
 }
@@ -15,4 +17,64 @@ model User {
 enum UserRole {
     USER
     ADMIN
+}
+
+
+
+model Category{
+    id        String   @id @default(uuid())
+    name      String   @unique  
+    isDeleted Boolean  @default(false)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    products  Product[]
+
+    @@map("categories")
+}
+
+
+model Product{
+    id         String           @id @default(uuid())
+    name       String   
+    status     ProductStatus    @default(AVAILABLE)
+    quantity   Int      
+    price      Float
+
+    categoryId String           
+    category   Category          @relation(fields: [categoryId], references: [id])
+
+    isDeleted  Boolean          @default(false)
+    createdAt  DateTime         @default(now())
+    updatedAt  DateTime         @updatedAt
+
+    reviews     Review[]
+
+    @@map("products")
+}
+
+enum ProductStatus {
+  AVAILABLE
+  OUT_OF_STOCK
+  COMING_SOON
+}
+
+
+model Review{
+    id          String     @id @default(uuid())
+    rating      Int
+    comment     String
+
+    userId       String
+    user        User        @relation(fields:[userId], references:[id]) 
+      
+    productId   String
+    product    Product     @relation(fields: [productId], references: [id])  
+
+
+    isDeleted   Boolean    @default(false)
+    createdAt   DateTime   @default(now())
+    updatedAt   DateTime   @updatedAt
+
+    @@map("reviews")
 }
